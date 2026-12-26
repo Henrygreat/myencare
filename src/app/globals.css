@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+:root {
+  --brand-teal: #237e78;
+  --brand-emerald: #1b8754;
+  --brand-deep: #0e2f2d;
+  --brand-coral: #f18d68;
+  --brand-amber: #f8c572;
+  --brand-lavender: #7e84b8;
+  --canvas: #f4f7f6;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--canvas);
+  color: #0f172a;
+  font-family: var(--font-plus-jakarta), var(--font-inter), system-ui, -apple-system, sans-serif;
+}
