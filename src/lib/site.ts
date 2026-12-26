@@ -1,8 +1,33 @@
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://myencare.com";
+function resolveOrigin(
+  raw: string | undefined,
+  fallback: string,
+  misconfiguredHosts: string[] = [],
+): string {
+  if (!raw?.trim()) return fallback;
+  try {
+    const parsed = new URL(raw.trim());
+    if (misconfiguredHosts.includes(parsed.hostname.toLowerCase())) {
+      return fallback;
+    }
+    return parsed.origin;
+  } catch {
+    return fallback;
+  }
+}
 
-export const APP_URL =
-  process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || "https://app.myencare.com";
+export const SITE_URL = resolveOrigin(process.env.NEXT_PUBLIC_SITE_URL, "https://myencare.com", [
+  "encare.com",
+  "www.encare.com",
+  "app.myencare.com",
+]);
+
+export const APP_URL = resolveOrigin(process.env.NEXT_PUBLIC_APP_URL, "https://app.myencare.com", [
+  "encare.com",
+  "www.encare.com",
+  "app.encare.com",
+  "myencare.com",
+  "www.myencare.com",
+]);
 
 export const APP_LOGIN_URL = `${APP_URL}/login`;
 export const APP_APPLY_URL = `${APP_URL}/apply`;

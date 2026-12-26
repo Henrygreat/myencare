@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   CalendarRange,
@@ -51,6 +51,25 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [featuresOpen, setFeaturesOpen] = useState(false);
+  const featuresMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!featuresOpen) return;
+    function onPointerDown(event: MouseEvent) {
+      if (featuresMenuRef.current && !featuresMenuRef.current.contains(event.target as Node)) {
+        setFeaturesOpen(false);
+      }
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setFeaturesOpen(false);
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [featuresOpen]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
@@ -61,15 +80,12 @@ export function SiteHeader() {
 
         {/* Desktop Nav */}
         <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
-          <div
-            className="relative"
-            onMouseEnter={() => setFeaturesOpen(true)}
-            onMouseLeave={() => setFeaturesOpen(false)}
-          >
+          <div ref={featuresMenuRef} className="relative">
             <button
               type="button"
               onClick={() => setFeaturesOpen((v) => !v)}
               aria-expanded={featuresOpen}
+              aria-haspopup="menu"
               className={`inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-semibold transition ${
                 pathname.startsWith("/features")
                   ? "bg-[#DCF6E8] text-[#146C43]"
@@ -84,7 +100,7 @@ export function SiteHeader() {
             </button>
 
             {featuresOpen && (
-              <div className="absolute left-0 top-full w-[420px] pt-2">
+              <div className="absolute left-0 top-full w-[420px] pt-2" role="menu">
                 <div className="grid gap-1.5 rounded-3xl border border-slate-200/90 bg-white p-3 shadow-xl">
                   {FEATURE_LINKS.map(({ href, title, desc, icon: Icon, tone }) => (
                     <Link
